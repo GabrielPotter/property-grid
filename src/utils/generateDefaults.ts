@@ -2,10 +2,10 @@
 import type { JSONSchema } from "../types";
 
 export function generateDefaultDataFromSchema(schema: JSONSchema): any {
-  return generateDefaultValue(schema);
+  return getDefaultValueForSchema(schema);
 }
 
-function generateDefaultValue(schema: JSONSchema | undefined): any {
+export function getDefaultValueForSchema(schema: JSONSchema | undefined): any {
   if (!schema) return null;
 
   const explicitDefault = (schema as any).default;
@@ -16,7 +16,7 @@ function generateDefaultValue(schema: JSONSchema | undefined): any {
       const obj: Record<string, any> = {};
       const properties = (schema as any).properties ?? {};
       for (const [key, prop] of Object.entries(properties)) {
-        obj[key] = generateDefaultValue(prop as JSONSchema);
+        obj[key] = getDefaultValueForSchema(prop as JSONSchema);
       }
       return obj;
     }

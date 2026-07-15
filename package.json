@@ -3,7 +3,13 @@
   "version": "0.1.0",
   "description": "A React and MUI property grid for editing nested JSON values from schema, including arrays.",
   "type": "module",
+  "author": "Gabriel Potter",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GabrielPotter/property-grid.git"
+  },
+  "homepage": "https://github.com/GabrielPotter/property-grid#readme",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",

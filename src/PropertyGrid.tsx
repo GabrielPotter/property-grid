@@ -25,6 +25,7 @@ import AddIcon from "@mui/icons-material/Add";                    // array/objec
 import ClearIcon from "@mui/icons-material/Clear";                // array clear
 import RemoveIcon from "@mui/icons-material/Remove";              // delete (array item / optional prop)
 import type { JSONSchema } from "./types";
+import { getDefaultValueForSchema } from "./utils/generateDefaults";
 
 /* ---------- Tooltip sizes (scroll inside the tooltip) ---------- */
 const TOOLTIP_MAX_WIDTH = 600;
@@ -170,24 +171,6 @@ function describeType(schema: JSONSchema | undefined, value: any): string {
   return String(t ?? "unknown");
 }
 
-/** Default value for new items based on schema */
-function defaultForSchema(s?: JSONSchema): any {
-  if (!s) return null;
-  const t = (s as any).type;
-  if (t === "object") {
-    const props = (s as any).properties ?? {};
-    const obj: any = {};
-    for (const k of Object.keys(props)) obj[k] = defaultForSchema(props[k]);
-    return obj;
-  }
-  if (t === "array") return (s as any).default ?? [];
-  if (t === "string") return (s as any).default ?? "";
-  if (t === "integer" || t === "number") return (s as any).default ?? 0;
-  if (t === "boolean") return (s as any).default ?? false;
-  if (t === "null") return null;
-  return (s as any).default ?? null;
-}
-
 /* ---------- Value Editor ---------- */
 
 interface ValueEditorProps { schema?: JSONSchema; value: Primitive; onChange: (v: Primitive) => void; readOnly?: boolean; }
@@ -327,7 +310,7 @@ const NodeRow: React.FC<NodeRowProps> = ({
     const root = valueRootRef.current;
     const currentObj = isObject(getAtPath(root, path)) ? getAtPath(root, path) : {};
     const childSchema = (schema as any)?.properties?.[propKey] as JSONSchema | undefined;
-    const nextObj = { ...currentObj, [propKey]: defaultForSchema(childSchema) };
+    const nextObj = { ...currentObj, [propKey]: getDefaultValueForSchema(childSchema) };
     onChange?.(updateAtPath(root, path, nextObj));
     closeAddMenu();
   };
@@ -337,7 +320,7 @@ const NodeRow: React.FC<NodeRowProps> = ({
     e.stopPropagation(); if (controlsDisabled || readOnly) return;
     const root = valueRootRef.current;
     const arr = Array.isArray(value) ? value : [];
-    const newItem = defaultForSchema((schema as any)?.items);
+    const newItem = getDefaultValueForSchema((schema as any)?.items);
     onChange?.(updateAtPath(root, path, [...arr, newItem]));
   };
   const handleArrayClear = (e: React.MouseEvent) => {
