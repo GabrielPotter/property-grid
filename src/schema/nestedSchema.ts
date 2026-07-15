@@ -1,6 +1,6 @@
-import type { JSONSchemaType } from "../types";
+import type { JSONSchema } from "../types";
 
-export const nestedSchema: JSONSchemaType = {
+export const nestedSchema: JSONSchema = {
   title: "Window Config",
   type: "object", // ← fontos: konkrét "object"
   properties: {

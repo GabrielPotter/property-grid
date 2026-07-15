@@ -15,13 +15,15 @@
     "database": {
       "type": "object",
       "title": "Database Configuration",
+      "required": ["host", "port", "credentials"],
       "properties": {
-        "host": { "type": "string", "title": "Host" },
-        "port": { "type": "number", "title": "Port" },
-        "secret":{"type":"string", "title": "Secret Key"},
+        "host": { "type": "string", "title": "Host", "default": "localhost" },
+        "port": { "type": "integer", "title": "Port", "default": 5432 },
+        "secret": { "type": "string", "title": "Secret Key" },
         "credentials": {
           "type": "object",
           "title": "Credentials",
+          "required": ["username", "password"],
           "properties": {
             "username": { "type": "string", "title": "Username" },
             "password": { "type": "string", "title": "Password" },
@@ -39,6 +41,29 @@
           }
         }
       }
+    },
+    "servers": {
+      "type": "array",
+      "title": "Servers",
+      "items": {
+        "type": "object",
+        "title": "Server",
+        "required": ["name", "url"],
+        "properties": {
+          "name": { "type": "string", "title": "Name", "default": "Primary" },
+          "url": { "type": "string", "title": "URL", "default": "https://example.com" },
+          "enabled": { "type": "boolean", "title": "Enabled", "default": true },
+          "retries": { "type": "integer", "title": "Retries", "default": 3 }
+        }
+      },
+      "default": [
+        {
+          "name": "Primary",
+          "url": "https://example.com",
+          "enabled": true,
+          "retries": 3
+        }
+      ]
     },
     "theme": {
       "type": "string",

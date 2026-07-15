@@ -1,31 +1,36 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { JSONSchemaProperty, JSONSchemaType } from "../components/PropertyGridFromSchema";
+import type { JSONSchema } from "../types";
 
-export function generateDefaultDataFromSchema(schema: JSONSchemaType): Record<string, any> {
-  return generateFromObjectSchema(schema);
+export function generateDefaultDataFromSchema(schema: JSONSchema): any {
+  return generateDefaultValue(schema);
 }
 
-function generateFromObjectSchema(schema: JSONSchemaProperty): any {
-  if (schema.type === "object" && schema.properties) {
-    const obj: Record<string, any> = {};
-    for (const [key, prop] of Object.entries(schema.properties)) {
-      obj[key] = generateDefaultValue(prop);
+function generateDefaultValue(schema: JSONSchema | undefined): any {
+  if (!schema) return null;
+
+  const explicitDefault = (schema as any).default;
+  if (explicitDefault !== undefined) return explicitDefault;
+
+  switch ((schema as any).type) {
+    case "object": {
+      const obj: Record<string, any> = {};
+      const properties = (schema as any).properties ?? {};
+      for (const [key, prop] of Object.entries(properties)) {
+        obj[key] = generateDefaultValue(prop as JSONSchema);
+      }
+      return obj;
     }
-    return obj;
-  }
-  return {};
-}
-
-function generateDefaultValue(schema: JSONSchemaProperty): any {
-  switch (schema.type) {
+    case "array":
+      return [];
     case "string":
-      return schema.enum?.[0] ?? "";
+      return (schema as any).enum?.[0] ?? "";
+    case "integer":
     case "number":
       return 0;
     case "boolean":
       return false;
-    case "object":
-      return generateFromObjectSchema(schema);
+    case "null":
+      return null;
     default:
       return null;
   }

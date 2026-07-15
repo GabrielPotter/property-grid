@@ -1,54 +1,73 @@
-# React + TypeScript + Vite
+# @gabrielpotter/property-grid
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React and MUI property grid for editing values described by a practical JSON Schema subset, including nested objects and arrays.
 
-Currently, two official plugins are available:
+## Install
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+npm install @gabrielpotter/property-grid
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The package expects React and MUI to be installed in the host app:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm install react react-dom @mui/material @mui/icons-material @emotion/react @emotion/styled
+```
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
+## Usage
+
+```tsx
+import { useState } from "react";
+import {
+  PropertyGrid,
+  generateDefaultDataFromSchema,
+  type JSONSchema,
+} from "@gabrielpotter/property-grid";
+
+const schema: JSONSchema = {
+  title: "Settings",
+  type: "object",
+  required: ["title"],
+  properties: {
+    title: { type: "string", title: "Title" },
+    width: { type: "integer", title: "Width", default: 1280 },
+    resizable: { type: "boolean", title: "Resizable", default: true },
+    tags: {
+      type: "array",
+      title: "Tags",
+      items: { type: "string", title: "Tag" },
+      default: ["demo"],
+    },
   },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+};
+
+export function SettingsEditor() {
+  const [value, setValue] = useState(() => generateDefaultDataFromSchema(schema));
+
+  return (
+    <PropertyGrid
+      schema={schema}
+      value={value}
+      onChange={setValue}
+      dense
+    />
+  );
+}
+```
+
+## Supported Schema Features
+
+- `object` with `properties` and `required`
+- `array` with `items`
+- `string`, `number`, `integer`, `boolean`, `null`
+- primitive `enum`
+- `title`, `description`, and `default`
+
+## Development
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
 ```

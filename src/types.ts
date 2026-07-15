@@ -1,37 +1,31 @@
-export type JSONSchemaType = {
-  title?: string;
-  type: "object";
-  properties: {
-    [key: string]: JSONSchemaProperty;
-  };
-};
-
-export type JSONSchemaProperty =
-  | StringSchema
-  | NumberSchema
-  | BooleanSchema
-  | ObjectSchema;
-
-export type StringSchema = {
-  type: "string";
-  title?: string;
-  enum?: string[];
-};
-
-export type NumberSchema = {
-  type: "number";
-  title?: string;
-};
-
-export type BooleanSchema = {
-  type: "boolean";
-  title?: string;
-};
+export type JSONSchema =
+  | ObjectSchema
+  | ArraySchema
+  | PrimitiveSchema
+  | Record<string, unknown>;
 
 export type ObjectSchema = {
-  type: "object";
+  type?: "object";
   title?: string;
-  properties: {
-    [key: string]: JSONSchemaProperty;
-  };
+  description?: string;
+  properties?: Record<string, JSONSchema>;
+  required?: string[];
+  default?: Record<string, unknown>;
+};
+
+export type ArraySchema = {
+  type?: "array";
+  title?: string;
+  description?: string;
+  items?: JSONSchema;
+  default?: unknown[];
+};
+
+export type PrimitiveSchema = {
+  type?: "string" | "number" | "integer" | "boolean" | "null";
+  title?: string;
+  description?: string;
+  enum?: Array<string | number | boolean | null>;
+  default?: string | number | boolean | null;
+  format?: string;
 };

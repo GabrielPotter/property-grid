@@ -1,6 +1,6 @@
-import type { JSONSchemaType } from "../components/PropertyGridFromSchema";
+import type { JSONSchema } from "../types";
 
-export const complexSchema: JSONSchemaType = {
+export const complexSchema: JSONSchema = {
   title: "Application Settings",
   type: "object",
   properties: {
